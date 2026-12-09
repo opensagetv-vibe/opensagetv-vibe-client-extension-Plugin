@@ -1,6 +1,26 @@
 # Vibe Client Extension tasks
 
+PUBLISH-002 (Web owner),2026-12-09: user authorizes0.1.31 beta publication.
+Updated approval/date metadata does not enable optional features or change
+server settings. Stock-JAR tests and inspected packages precede serial CI and
+catalog publication; retain original platform/DVD/diagnostic scope limits.
+
 ## Active
+
+VCE-028 is scoped complete in the ledger/results; AUDIO-008/009 actual Non-Pro
+consumers and final stock/settings/hook audits pass. Pro175 remains unchanged.
+
+VCE-026 is scoped complete; optional browser revision5, stock232 host gates and
+unchanged legacy profiles are recorded in the ledger and artifacts/results/VCE-026.
+
+VCE-025/Android DIAG-016 COMPLETE: manager31 loaded on stock175 and paired
+server capture enabled. Actual Pro119101/119176-byte log tails, pusher threads,
+CPU/memory/disk/public activity, paired metadata/hashes/privacy/duplicate and
+six upload/retry/A-V rows PASS. See artifacts/results/VCE-025/RESULT.md.
+
+VCE-024 is COMPLETE to the actual Pro/stock175 upload scope; see its ledger and
+artifacts/results/VCE-024/RESULT.md. Automatic server-condition snapshots are
+not part of this upload-only receiver. No normal playback/Core/publication change.
 
 Current2026-11-20 reconciliation: VCE-023's available Linux browser profile
 scope is COMPLETE in the ledger, using final Web055 acceptance rather than
@@ -218,6 +238,63 @@ for native-DVD beta versus holding for untriggered malformed-disc/broader gates.
   provider separately before any MIM-owned DVD transport. No duplicate process
   management/configuration. Not a claim or dependency of native0.1.0 playback.
 ## Checklist change ledger
+
+- [x] **VCE-028 - Transcoded Push long-press source-audio bridge.**
+  AUDIO-008/009/PUSH-AUDIO-002 dependency. Exact provider lease/source/load menu
+  and public player selection preserve STV state and one encoded output. Full
+  stock-JAR/lifecycle/old/missing/free/disable/owner guards and actual Non-Pro
+  GSY Media3/legacy tones, seek, source reset, disabled fallback/restoration pass.
+  Stock232 manager125414/JAR9c00d9c2; final20protected files unchanged. No Pro175
+  enable/deploy, Core/engine change or publication. See artifacts/results/VCE-028/RESULT.md.
+
+- [x] **VCE-027 - Optional stock Transcoded Push STV audio selection.**
+  AUDIO-008's proven private stock inventory gap uses the public per-UI TS
+  hook plus qualified optional provider bridge; default off, no Core reflection
+  or normal MCP dependency.090000 Extension/092800 provider/native1780876e on
+  stock232/Non-Pro1222 expose source labels with one encoded audio. Actual HDMI
+  second440Hz, retained seek, exact new-source reset, disabled fallback and
+  restoration pass. Missing/old capability and source-order regressions pass.
+  Full Extension/provider/native suites pass; protected20 unchanged. Details:
+  ../opensagetv-vibe-android-client/artifacts/results/AUDIO-008/RESULT.md.
+
+- [x] **VCE-026 - Optional Web transformed DVD profile (WP15-002).** Completed
+  2026-12-01: separately acknowledged revision5 web-mpegts-v1, exact audio/SPU
+  maps, existing owned navigator/FFmpeg service, native menu/Copy/failure
+  recovery and per-load/lifecycle fences. Revision4 and Android1..3 retained.
+  Full stock-JAR/HTTP/legacy/recovery suites; actual stock232 Chrome/WebKit18
+  each plus Copy-policy10, failure/native restoration pass. Manager142636/
+  JAR6671b038, stock20/native/INI unchanged, final0. No175/Pro/Windows/Android
+  implementation or publication. Evidence: artifacts/results/VCE-026/RESULT.md;
+  parent Web artifacts/results/WP15-002. Source/acceptance: public plugin only,
+  no copied process manager/Core changes; old-profile and exact-restoration gates.
+
+- [x] **VCE-025 / Android DIAG-016 - Paired automatic server evidence.**
+  Development31/a4cb4711 normal-manager deployed/enabled on stock175; new user
+  restart approval consumed once, pre1recording/1UI, immediate UNKNOWN after
+  MCP24 self-update,26 protected hashes unchanged. Server capture enabled via
+  authenticated Boolean CAS/readback; client auto ON,265preferences preserved.
+  Actual Pro six upload/off/retry/A-V rows and two paired ZIPs PASS: identical
+  incident ID/base timestamp/parent SHA, explicit separate clocks, real server
+  log tails/pusher threads/public JVM CPU/memory/disk/activity, CRC/internal SHA/
+  privacy and immutable duplicate. Ten Java contracts/three actual stock API
+  checks/real local HTTP/Java8 package/source gates PASS, including off/async/
+  failure/retention/symlink/stop fences. Default off elsewhere, bounded worker/
+  queue/rate/archive/retention, accepted client receipt survives capture failure.
+  No Core/stock FFmpeg/native replacement, viewer or publication. Capture is
+  upload-time evidence, not guaranteed historical fault reconstruction. Compact
+  result artifacts/results/VCE-025/RESULT.md; completed raw retired recoverably.
+
+- [x] **VCE-024 (Android DIAG-015) - Named idempotent automatic reports.**
+  Development0.1.30/JAR2be38b04 installed/enabled through normal SageTV manager
+  on stock175. User-authorized restart recorded actual1recording/1UI, not idle;
+  one-use approval consumed and26 protected stock hashes unchanged. Actual Pro
+  automatic upload/off/unavailable/retention/reenable/A-V gates, independently
+  read stored ZIP checksums/entry bounds/privacy and same-ID duplicate receipt
+  PASS. Manual/old API and default-off upload-only LAN/64reports/256MiB limits
+  retained. Android corrected post-redaction entry expansion, receiver limits
+  unchanged. Stock-JAR compile/nine Java contracts/three Python API checks and
+  package inspection PASS. No Core change or publication; PUBLISH_APPROVED=false.
+  Compact proof and rollback catalog: artifacts/results/VCE-024/RESULT.md.
 
 - [x] **PUBLISH-001 Extension preparation (2026-11-26).** User explicitly
   authorizes related plugin publication. Current stock-JAR tests, metadata

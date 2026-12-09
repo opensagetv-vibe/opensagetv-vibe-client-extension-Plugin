@@ -14,7 +14,7 @@ final class DvdTransformPort implements Closeable {
     private static final String SERVICE = "org.opensagetv.vibe.ffmpeg.StockDvdStreamService";
     private final Object session;
     private final Method write, poll, ended, closeInput, close;
-    private final Method sourceSubpictures;
+    private final Method sourceSubpictures,sourceAudio;
     private final ArrayBlockingQueue<byte[]> input = new ArrayBlockingQueue<byte[]>(8);
     private final Thread writer;
     private volatile boolean closing, finishing;
@@ -22,6 +22,9 @@ final class DvdTransformPort implements Closeable {
     final String transport, format;
 
     static DvdTransformPort open(String mode) throws IOException {
+        return open(mode,false);
+    }
+    static DvdTransformPort open(String mode,boolean browser) throws IOException {
         if (!"copy".equals(mode) && !"transcode".equals(mode))
             throw new IOException("Invalid owned DVD transform mode");
         try {
@@ -36,23 +39,24 @@ final class DvdTransformPort implements Closeable {
             Class<?> type = Class.forName(SERVICE, true, Sage.extClassLoader);
             if (type.getField("CONTRACT_VERSION").getInt(null) != 1)
                 throw new IOException("Unsupported stock DVD service version");
-            Object provider = type.getConstructor(String.class).newInstance(mode);
+            if(browser&&type.getField("BROWSER_PROFILE_VERSION").getInt(null)!=1)throw new IOException("Unsupported browser DVD service");
+            Object provider = type.getConstructor(String.class).newInstance(browser?"web":mode);
             if (!Boolean.TRUE.equals(type.getMethod("isAvailable").invoke(provider)))
                 throw new IOException("MIM DVD transform capability unavailable");
             String transport = String.valueOf(type.getMethod("getTransportId").invoke(provider));
             String format = String.valueOf(type.getMethod("getOutputFormat").invoke(provider));
-            if (!transport.equals("copy".equals(mode) ? "dvd_mim_copy_v1" : "dvd_mim_transcode_v1") ||
+            if (!transport.equals(browser?"dvd_mpegts_v1":"copy".equals(mode) ? "dvd_mim_copy_v1" : "dvd_mim_transcode_v1") ||
                     !format.equals("copy".equals(mode) ? "mpegps" : "mpegts"))
                 throw new IOException("Unexpected DVD service representation");
             Object session = type.getMethod("open", String.class).invoke(provider, "7000k");
-            return new DvdTransformPort(session, transport, format);
+            return new DvdTransformPort(session, transport, format,browser);
         } catch (ReflectiveOperationException | LinkageError unavailable) {
             throw new IOException("Stock DVD service is not available", unavailable);
         } catch (IOException error) { throw error; }
         catch (Exception error) { throw new IOException("FFmpeg provider discovery failed", error); }
     }
 
-    private DvdTransformPort(Object session, String transport, String format) throws IOException {
+    private DvdTransformPort(Object session, String transport, String format,boolean browser) throws IOException {
         this.session = session; this.transport = transport; this.format = format;
         try {
             Class<?> type = session.getClass();
@@ -62,6 +66,7 @@ final class DvdTransformPort implements Closeable {
             closeInput = type.getMethod("closeInput");
             close = type.getMethod("close");
             sourceSubpictures = type.getMethod("getSourceSubpictureIds");
+            sourceAudio = browser?type.getMethod("getSourceAudioIds"):null;
         } catch (ReflectiveOperationException incompatible) {
             if (session instanceof Closeable) try { ((Closeable)session).close(); } catch (IOException ignored) { }
             throw new IOException("Incomplete DVD service contract", incompatible);
@@ -92,6 +97,7 @@ final class DvdTransformPort implements Closeable {
         check();
         return (int[])invoke(sourceSubpictures);
     }
+    int[] sourceAudioIds() throws IOException { check();return sourceAudio==null?null:(int[])invoke(sourceAudio); }
     void finish() throws IOException { check(); finishing = true; }
     private void check() throws IOException {
         if (failure != null) throw failure;

@@ -1,5 +1,28 @@
 # OpenSageTV Vibe Client Extension Plugin
 
+Unreleased VCE-026 adds the separately acknowledged browser revision5
+`web-mpegts-v1` DVD profile. It composes the existing navigator and FFmpeg/MIM
+service: native interactive menus, H.264/AAC transformed features, exact source
+audio/SPU identity and per-load native recovery. Browser Copy policy stays
+native; Android1..3 and browser revision4 are unchanged. Provider encoding is
+not a Web second encode. Both Web preferences remain default-off; see the Web
+Client's `docs/DVD_PROVIDER_CONTRACT.md` for the complete wire/ownership boundary.
+
+Development0.1.31 adds default-off **Attach Server Evidence to Automatic
+Reports**. Each accepted AUTO upload can produce a paired -server.zip with
+the same base timestamp/incident ID: redacted bounded server-log tails, JVM
+threads, CPU/memory/disk and public activity. Capture runs independently after
+client storage; failures retain the client receipt. Actual capture time is
+explicit, not backdated to a queued incident. See docs/DIAGNOSTIC_SERVER.md.
+Development31 is qualified/normal-manager installed on stock175 with paired
+Pro reports enabled; VCE-025/Android DIAG-016 results record exact scope.
+
+Development0.1.30 adds optional named automatic diagnostic uploads for Android
+DIAG-015. The receiver advertises automaticIncidents and stores closed typed
+reports as AUTO-reason-UTC files, with identical retry IDs returning the same
+receipt. Legacy/manual uploads, retention and the default-off upload-only LAN
+boundary remain unchanged. No Core or playback change; see docs/DIAGNOSTIC_SERVER.md.
+
 Source: <https://github.com/opensagetv-vibe/opensagetv-vibe-client-extension-Plugin>.
 Version0.1.0 is the first qualified **beta** release for stock Linux/Windows
 SageTV9.2.2 or newer. See [releases](https://github.com/opensagetv-vibe/opensagetv-vibe-client-extension-Plugin/releases)

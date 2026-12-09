@@ -67,8 +67,17 @@ final class DvdCapabilityReceiver {
             Map<String, String> query = query(exchange.getRequestURI().getRawQuery());
             DvdClientCapabilities.Lease lease = DvdClientCapabilities.lookup(query.get("client"));
             if (lease == null) { send(exchange, 404, "{}"); return; }
+            if(query.containsKey("fallback")){
+                if(!"POST".equals(exchange.getRequestMethod())||query.size()!=6
+                        ||!"1".equals(query.get("fallback"))||!"5".equals(query.get("revision"))
+                        ||!"web-mpegts-v1".equals(query.get("profile"))
+                        ||!lease.nonce.equals(query.get("challenge"))){send(exchange,409,"{}");return;}
+                String ui=captionContext(query.get("client"));
+                boolean queued=ui!=null&&PluginOwnedDvdPlayer.requestNativeFallback(ui,lease);
+                send(exchange,queued?200:409,queued?"{\"accepted\":true}":"{}");return;
+            }
             if ("GET".equals(exchange.getRequestMethod()))
-                send(exchange, 200, "{\"protocol\":1,\"profiles\":[\"web-mpegps-v1\"],\"challenge\":\"" + lease.nonce + "\"}");
+                send(exchange, 200, "{\"protocol\":1,\"profiles\":[\""+("web-mpegts-v1".equals(query.get("profile"))?"web-mpegts-v1":"web-mpegps-v1")+"\"],\"challenge\":\"" + lease.nonce + "\"}");
             else if ("POST".equals(exchange.getRequestMethod()) && DvdClientCapabilities.confirm(
                     query.get("client"), query.get("challenge"), query.get("revision"),query.get("profile")))
                 send(exchange, 200, "{\"accepted\":true}");
@@ -154,8 +163,8 @@ final class DvdCapabilityReceiver {
         Map<String, String> result = new HashMap<String, String>();
         for (String part : query.split("&")) {
             String[] pair = part.split("=", -1);
-            if (pair.length != 2 || !(pair[0].equals("client") || pair[0].equals("challenge") || pair[0].equals("revision")||pair[0].equals("profile"))
-                    || !(pair[0].equals("profile")?pair[1].equals("web-mpegps-v1"):pair[1].matches("[0-9a-fA-F:]{1,32}"))
+            if (pair.length != 2 || !(pair[0].equals("client") || pair[0].equals("challenge") || pair[0].equals("revision")||pair[0].equals("profile")||pair[0].equals("fallback"))
+                    || !(pair[0].equals("profile")?(pair[1].equals("web-mpegps-v1")||pair[1].equals("web-mpegts-v1")):pair[1].matches("[0-9a-fA-F:]{1,32}"))
                     || result.put(pair[0], pair[1]) != null)
                 throw new IllegalArgumentException("Invalid field");
         }

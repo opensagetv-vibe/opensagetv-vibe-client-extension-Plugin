@@ -12,6 +12,8 @@ public final class TsRestartContractTest {
     public static void main(String[] args) {
         ClientExtensionPlugin plugin = new ClientExtensionPlugin(null);
         plugin.start();
+        check("false".equals(plugin.getConfigValue("video.audio_selection")),"audio default off");
+        check(!ClientExtensionPlugin.pushAudioEnabled(),"audio disabled lifecycle");
         check(ClientExtensionTsPlayer.class.getSuperclass() == MiniPlayer.class, "stock pusher retained");
         check("false".equals(plugin.getConfigValue("video.restart_fix")), "default off");
         plugin.setConfigValue("target.client", "VibeUI");
@@ -19,6 +21,10 @@ public final class TsRestartContractTest {
         String key = "VibeUI:media_player_plugin_class/ts";
         check(!SageTV.CLIENT.containsKey(key), "default leaves stock hook");
         plugin.setConfigValue("enabled", "true");
+        plugin.setConfigValue("video.audio_selection","true");
+        check(ClientExtensionPlugin.pushAudioEnabled(),"audio opt-in");
+        check(!PushAudioPort.select("legacy","/test.ts",1),"unnegotiated profile refuses");
+        check(!PushAudioPort.select("vibepush_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;container=mpegts;","/test.ts",1),"missing provider refuses");
         plugin.setConfigValue("video.restart_fix", "true");
         plugin.setConfigValue("action.enable_ts_client", "1");
         check(ClientExtensionPlugin.TS_PLAYER_CLASS.equals(SageTV.CLIENT.get(key)), "selected TS hook");
@@ -31,6 +37,7 @@ public final class TsRestartContractTest {
         check(ClientExtensionPlugin.tsRestartTarget(0) == 0, "feature off delegates stock");
         plugin.setConfigValue("video.restart_fix", "true");
         plugin.stop();
+        check(!ClientExtensionPlugin.pushAudioEnabled(),"audio disable delegates stock");
         check(ClientExtensionPlugin.tsRestartTarget(0) == 0, "Standard Disable delegates stock");
         plugin.start();
         check(ClientExtensionPlugin.tsRestartTarget(0) == 1, "explicit setting retained on start");
@@ -43,6 +50,9 @@ public final class TsRestartContractTest {
         plugin.setConfigValue("action.disable_ts_client", "1");
         check("third.party.Player".equals(SageTV.CLIENT.get(key)), "do not overwrite newer owner");
         plugin.stop();
+        plugin.resetConfig();
+        check("false".equals(plugin.getConfigValue("video.audio_selection")),"reset clears the explicit audio opt-in");
+        check("third.party.Player".equals(SageTV.CLIENT.get(key)),"reset must not overwrite a client hook");
         System.out.println("PASS: opt-in TS restart hook, exact other seeks, lifecycle and restoration");
     }
 }

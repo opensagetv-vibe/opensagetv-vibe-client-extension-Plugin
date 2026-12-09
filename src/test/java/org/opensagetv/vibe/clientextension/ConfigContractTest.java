@@ -22,6 +22,8 @@ public final class ConfigContractTest {
         ClientExtensionPlugin plugin = new ClientExtensionPlugin(null);
         plugin.start();
         check("false".equals(plugin.getConfigValue("diagnostics.enabled")), "upload API defaults off");
+        check("false".equals(plugin.getConfigValue("diagnostics.server_capture")), "server snapshot defaults off");
+        check(plugin.getConfigType("diagnostics.server_capture")==sage.SageTVPlugin.CONFIG_BOOL,"server snapshot Boolean setting");
         check("8272".equals(plugin.getConfigValue("diagnostics.port")), "default upload port");
         check(!plugin.getConfigLabel("diagnostics.enabled").contains("Web"), "no extension web viewer");
         for (String setting : plugin.getConfigSettings()) {

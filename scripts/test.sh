@@ -12,7 +12,11 @@ java -cp "$root/build/test-classes:$root/build/classes:$stock_jar" \
 java -cp "$root/build/test-classes:$root/build/classes:$stock_jar" \
   org.opensagetv.vibe.clientextension.TsRestartContractTest
 java -cp "$root/build/test-classes:$root/build/classes:$stock_jar" \
+  org.opensagetv.vibe.clientextension.PushAudioTrackOrderTest
+java -cp "$root/build/test-classes:$root/build/classes:$stock_jar" \
   org.opensagetv.vibe.clientextension.DiagnosticStoreTest
+java -cp "$root/build/test-classes:$root/build/classes:$stock_jar" \
+  org.opensagetv.vibe.clientextension.ServerIncidentCaptureTest
 java -cp "$root/build/test-classes:$root/build/classes:$stock_jar" \
   org.opensagetv.vibe.clientextension.OwnedDvdContractTest
 java -cp "$root/build/test-classes:$root/build/classes:$stock_jar" \

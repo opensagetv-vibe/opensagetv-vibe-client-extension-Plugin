@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.1.31 beta release preparation (2026-12-09)
+
+- Publish optional named automatic diagnostic uploads and correlated bounded
+  server evidence, source-aware Push audio menu support and negotiated browser
+  DVD provider updates with native fallback.
+- Revalidated stock-JAR compile, lifecycle/ownership/control tests and inspected
+  packages. User settings and default-off features remain unchanged; no stock
+  SageTV classes or FFmpeg implementation are bundled.
+
+## VCE-028 optional Push source menu (unreleased, 2026-12-02)
+
+- Bind the existing optional TS hook's source inventory and public selection
+  to its exact provider lease/load. Keep native Core/encoding ownership intact.
+- Full stock-JAR tests pass. Manager125414/9c00d9c2 is on stock232 with stock20
+  unchanged; Non-Pro Media3/legacy actual tones, STV/one output, seek/source
+  reset/disabled fallback and final restoration pass. Scoped VCE-028 complete,
+  not a Pro175 deployment/qualification or publication.
+
+## VCE-027 optional stock Push source audio (unreleased, 2026-12-02)
+
+- Default-off public per-UI TS hook exposes original source labels only with
+  the qualified source-bound provider bridge; stock Core still owns relaunch.
+  One encoded output, absent/disabled fallback and ordinary clients preserved.
+- Non-Pro1222/stock232090000 Extension plus092800 provider/native passes actual
+  second440Hz HDMI, seek retention, new-source reset and setting/hook restoration.
+
+## VCE-026 optional browser DVD profile (unreleased, 2026-12-01)
+
+- Add separately acknowledged revision5 `web-mpegts-v1` over the existing
+  stock navigator/FFmpeg service, with exact physical audio/SPU identity.
+- Keep revision4 and Android1..3; browser Copy policy stays native. Queue
+  per-load native recovery without HTTP waiting for its own media socket.
+- Stock232 Chrome/WebKit integration, failure/legacy/lifecycle/refusal and
+  restoration gates pass. No Core/native/Android/175/Windows/publication change.
+
+## 0.1.31 development - paired automatic server evidence (2026-11-27)
+
+- Add default-off server evidence for accepted AUTO uploads, paired by the
+  original filename/incident ID and parent SHA, with separate client-bundle
+  and actual server capture timestamps.
+- Capture bounded redacted log tails/public JVM metrics/prioritized threads/
+  public activity in a separate worker. Timeout/unavailable API values remain
+  Unknown. Queue/rate/size/retention/lifecycle limits preserve playback and
+  accepted client reports when server capture fails. No viewer or Core change.
+- Preserve immutable duplicate receipts and retire paired evidence with its
+  parent under the existing combined storage budget.
+- Qualify normal-manager installation on unchanged stock175, enabled capture,
+  actual Pro paired log/thread/metric/checksum/privacy/retry/A-V evidence.
+  This remains unpublished development, not a fix for the original freeze.
+
+## 0.1.30 development (2026-11-27)
+
+- VCE-024/Android DIAG-015: advertise optional automaticIncidents, accept bounded
+  reason/incident-ID headers and assign readable AUTO reason/UTC filenames.
+- Identical retries return the existing file/receipt; changed bytes for an
+  existing typed incident are rejected. Preserve legacy/manual names, ZIP
+  validation, retention and the upload-only trusted-LAN boundary. No Core,
+  DVD or normal playback behavior changes. Not approved for publication.
+
 ## 0.1.29 release preparation - 2026-11-26
 
 - User authorizes beta publication of the stock-compatible optional playback,

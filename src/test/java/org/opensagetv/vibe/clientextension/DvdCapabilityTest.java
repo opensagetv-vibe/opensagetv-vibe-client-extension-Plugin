@@ -34,6 +34,15 @@ public final class DvdCapabilityTest {
             check(request(port,query+"&challenge="+lease.nonce+"&revision=4&profile=unknown","POST")==400,"Unknown browser profile accepted");
             check(request(port,query+"&challenge="+lease.nonce+"&revision=4&profile=web-mpegps-v1","POST")==200&&lease.nativeProgramStreamOnly,"Explicit browser-native profile not commissioned");
             check(request(port,query+"&challenge="+lease.nonce+"&revision=3","POST")==400&&lease.nativeProgramStreamOnly,"Browser load upshifted to transformed transport");
+            DvdClientCapabilities.Lease web=DvdClientCapabilities.register("444556303032");
+            String webQuery="/vibe/dvd/client?client="+web.client+"&challenge="+web.nonce+"&revision=5&profile=web-mpegts-v1";
+            check(request(port,webQuery,"POST")==200&&web.browserTransformed&&!web.nativeProgramStreamOnly,"Revision5 browser explicitly negotiates transformed profile");
+            check(web.allowsTransform("transcode")&&!web.allowsTransform("copy"),"Browser profile never inherits Android Copy SPU remap");
+            check(request(port,webQuery.replace("revision=5","revision=4").replace("web-mpegts-v1","web-mpegps-v1"),"POST")==400,"Cannot change profile inside acknowledged load");
+            check(request(port,webQuery+"&fallback=2","POST")==409,"Only closed native recovery operation allowed");
+            check(request(port,webQuery+"&fallback=1","GET")==409,"Read cannot mutate recovery state");
+            DvdClientCapabilities.release(web);
+            check(request(port,webQuery,"POST")==404,"Retired transformed load cannot acknowledge again");
             enabled.set(false);
             check(request(port, query, "GET") == 404, "feature off removes capability surface");
         } finally { receiver.stop(); DvdClientCapabilities.release(lease); }

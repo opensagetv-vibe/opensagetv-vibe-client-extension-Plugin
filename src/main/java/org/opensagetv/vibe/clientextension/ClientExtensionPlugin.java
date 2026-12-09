@@ -14,7 +14,7 @@ import sage.SageTVPluginRegistry;
 
 /** Stock SageTV Standard-plugin configuration for the Vibe player hook. */
 public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventListener {
-    public static final String VERSION = "0.1.29";
+    public static final String VERSION = "0.1.31";
     public static final String PLAYER_CLASS =
             "org.opensagetv.vibe.clientextension.ClientExtensionDvdPlayer";
     public static final String OWNED_DVD_PLAYER_CLASS =
@@ -28,8 +28,8 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
     private static final String[] SETTINGS = {
             "enabled", "dvd.tv_skip_keys", "reload.recovery", "trace.dvd", "dvd.owned_navigation",
             "dvd.owned_mode", "dvd.skip_menus", "dvd.skip_previews", "target.client",
-            "action.enable_client", "action.disable_client", "diagnostics.enabled", "diagnostics.port",
-            "video.restart_fix", "action.enable_ts_client", "action.disable_ts_client",
+            "action.enable_client", "action.disable_client", "diagnostics.enabled", "diagnostics.port", "diagnostics.server_capture",
+            "video.restart_fix", "video.audio_selection", "action.enable_ts_client", "action.disable_ts_client",
             "video.caption_bridge", "video.state_bridge", "dvd.client_controls",
             "action.dvd_save_resume", "action.dvd_resume", "action.dvd_beginning", "action.dvd_clear_resume",
             "metadata.id", "metadata.field", "metadata.value", "action.metadata_preview", "action.metadata_apply"
@@ -95,8 +95,11 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
         if ("reload.recovery".equals(key)) return serverGet("reload.recovery", "false");
         if ("trace.dvd".equals(key)) return serverGet("trace.dvd", "false");
         if ("video.restart_fix".equals(key)) return serverGet(key, "false");
+        if ("video.audio_selection".equals(key)) return serverGet(key,"false");
         if ("video.caption_bridge".equals(key)) return serverGet(key, "false");
         if ("diagnostics.enabled".equals(key)) return serverGet(key, "false");
+        if ("diagnostics.server_capture".equals(key)) return serverGet(key,"false");
+        if ("diagnostics.capture_status".equals(key)) return diagnosticReceiver==null?"Receiver off":diagnosticReceiver.captureStatus();
         if ("diagnostics.port".equals(key)) return serverGet(key, "8272");
         if ("diagnostics.status".equals(key)) return diagnosticStatus;
         if ("target.client".equals(key)) return serverGet("target", "");
@@ -106,11 +109,11 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
     }
     public String[] getConfigValues(String key) { return null; }
     public int getConfigType(String key) {
-        if ("video.state_bridge".equals(key) || "dvd.client_controls".equals(key)) return CONFIG_BOOL;
+        if ("video.state_bridge".equals(key) || "dvd.client_controls".equals(key) || "video.audio_selection".equals(key)) return CONFIG_BOOL;
         if ("metadata.field".equals(key)) return CONFIG_CHOICE;
         if ("enabled".equals(key) || "dvd.tv_skip_keys".equals(key)
                 || "reload.recovery".equals(key) || "trace.dvd".equals(key)
-                || "diagnostics.enabled".equals(key) || "video.restart_fix".equals(key)
+                || "diagnostics.enabled".equals(key) || "diagnostics.server_capture".equals(key) || "video.restart_fix".equals(key)
                 || "dvd.owned_navigation".equals(key) || "dvd.skip_menus".equals(key) || "dvd.skip_previews".equals(key)
                 || "video.caption_bridge".equals(key)) return CONFIG_BOOL;
         if ("dvd.owned_mode".equals(key)) return CONFIG_CHOICE;
@@ -152,6 +155,8 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
         } else if ("dvd.owned_navigation".equals(key)) {
             serverPut(key, Boolean.toString(Boolean.parseBoolean(value)));
             configureDvdCapabilities();
+        } else if ("diagnostics.server_capture".equals(key)) {
+            serverPut(key,Boolean.toString(Boolean.parseBoolean(value))); // Supplier reads live opt-in, no receiver restart.
         } else if ("diagnostics.enabled".equals(key)) {
             serverPut(key, Boolean.toString(Boolean.parseBoolean(value))); configureDiagnostics();
         } else if ("diagnostics.port".equals(key)) {
@@ -170,7 +175,7 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
             serverPut("reload.recovery", Boolean.toString(Boolean.parseBoolean(value)));
         } else if ("trace.dvd".equals(key)) {
             serverPut("trace.dvd", Boolean.toString(Boolean.parseBoolean(value)));
-        } else if ("video.restart_fix".equals(key)) {
+        } else if ("video.restart_fix".equals(key) || "video.audio_selection".equals(key)) {
             serverPut(key, Boolean.toString(Boolean.parseBoolean(value)));
         } else if ("video.caption_bridge".equals(key)) {
             serverPut(key, Boolean.toString(Boolean.parseBoolean(value)));
@@ -197,6 +202,7 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
         return contexts.toArray(new String[contexts.size()]);
     }
     public String getConfigHelpText(String key) {
+        if("video.audio_selection".equals(key))return "Default off. Optional STV source-audio menu for negotiated Transcoded Push profiles. Enable this and the extension, select the Vibe UI, then enable its TS hook. Requires a compatible FFmpeg/MIM plugin; stock playback is unchanged when unavailable.";
         if ("dvd.client_controls".equals(key)) return "Default off. Allow the current acknowledged Android DVD load to start/save/resume/clear its owned bookmark over trusted LAN8273. No arbitrary seeks or APIs.";
         if (key != null && (key.startsWith("metadata.") || key.startsWith("action.metadata_")))
             return "Imported non-TV media only. Preview, review the current/replacement values, then Apply Reviewed Edit. "
@@ -233,6 +239,10 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
             return "Default off. Receive redacted reports in vibe-client-logs inside the server directory. "
                     + "Upload API only; the web viewer is in Android Vibe. Trusted LAN only, no login/encryption. " + diagnosticStatus;
         if ("diagnostics.port".equals(key)) return "Upload API port, default 8272. Not a browser web viewer. " + diagnosticStatus;
+        if ("diagnostics.server_capture".equals(key))
+            return "Default off. Pair AUTO uploads with redacted bounded server logs, JVM threads, CPU/memory/disk and public activity. "
+                    + "Snapshot is at upload time, not necessarily incident time. "
+                    + (diagnosticReceiver==null?"Receiver off":diagnosticReceiver.captureStatus());
         if ("enabled".equals(key))
             return "Default off. Existing DVD playback stays stock until one client is explicitly enabled. " + status;
         if ("dvd.tv_skip_keys".equals(key))
@@ -270,10 +280,12 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
         if ("dvd.skip_menus".equals(key)) return "Start Longest DVD Title";
         if ("dvd.owned_navigation".equals(key)) return "Owned DVD Navigator (Development)";
         if ("video.restart_fix".equals(key)) return "Fix TS Restart at Beginning";
+        if ("video.audio_selection".equals(key)) return "STV Audio Selection for Transcoded Push";
         if ("action.enable_ts_client".equals(key)) return "Enable Selected TS Client";
         if ("action.disable_ts_client".equals(key)) return "Restore Selected TS Client";
         if ("diagnostics.enabled".equals(key)) return "Receive Client Diagnostic Reports";
         if ("diagnostics.port".equals(key)) return "Diagnostic Upload Port";
+        if ("diagnostics.server_capture".equals(key)) return "Attach Server Evidence to Automatic Reports";
         if ("enabled".equals(key)) return "Enable Vibe Client Extension";
         if ("dvd.tv_skip_keys".equals(key)) return "Make DVD FF/RW Skip Instead";
         if ("reload.recovery".equals(key)) return "Recover DVD After Reload";
@@ -296,8 +308,10 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
         serverPut("reload.recovery", "false");
         serverPut("trace.dvd", "false");
         serverPut("video.restart_fix", "false");
+        serverPut("video.audio_selection", "false");
         serverPut("video.caption_bridge", "false");
         serverPut("diagnostics.enabled", "false");
+        serverPut("diagnostics.server_capture", "false");
         serverPut("diagnostics.port", "8272");
         configureDiagnostics();
         serverPut("target", "");
@@ -314,7 +328,8 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
         }
         DiagnosticUploadReceiver candidate = null;
         try {
-            candidate = new DiagnosticUploadReceiver(java.nio.file.Paths.get(System.getProperty("user.dir", ".")));
+            candidate = new DiagnosticUploadReceiver(java.nio.file.Paths.get(System.getProperty("user.dir", ".")),
+                    ()->activeLifecycle()!=0L && Boolean.parseBoolean(serverGet("diagnostics.server_capture","false")));
             candidate.start(Integer.parseInt(serverGet("diagnostics.port", "8272")));
             diagnosticReceiver = candidate; diagnosticStatus = "Ready for client uploads; no browser viewer";
         } catch (Exception error) {
@@ -418,13 +433,16 @@ public final class ClientExtensionPlugin implements SageTVPlugin, SageTVEventLis
                 && Boolean.parseBoolean(serverGet("video.restart_fix", "false"))
                 ? 1L : requestedMs;
     }
+    static boolean pushAudioEnabled(){return activeLifecycle()!=0L&&enabled()
+            &&Boolean.parseBoolean(serverGet("video.audio_selection","false"));}
 
     private void configureSelectedTsClient(boolean install) {
         String client = serverGet("target", "");
         if (!isActiveUi(client)) { status = "Selected client is not connected"; return; }
         if (install && (activeLifecycle() == 0L || !enabled()
-                || !Boolean.parseBoolean(serverGet("video.restart_fix", "false")))) {
-            status = "Enable extension and TS restart fix first; no client changed";
+                || !(Boolean.parseBoolean(serverGet("video.restart_fix", "false"))
+                    || Boolean.parseBoolean(serverGet("video.audio_selection","false"))))) {
+            status = "Enable extension and TS restart fix or Push audio selection first; no client changed";
             return;
         }
         try {

@@ -1,5 +1,93 @@
 # Handoff
 
+## Current2026-12-02 - VCE-028 consumer qualification
+
+Stock232 normal-manager125414/JAR9c00d9c2 adds an optional typed source-audio
+menu binding to provider PUSH-AUDIO-002. Exact current one-segment media/load,
+enabled hook and active player are required; free/load/disable retires it.
+Source selection uses this public player's existing playControlEx/stock seek,
+not a global UI proxy, duplicate encode or MCP dependency. Full stock-JAR suite
+passes; protected20 matches. Non-Pro125 Media3 and128 legacy consumers pass
+actual1000/440Hz, STV agreement, one output, seek/source reset and disabled-hook
+fallback. Final129 client/audit preserves210 settings/power/hook/stock20 and
+idle0. Defaults/hooks remain opt-in; no Pro175/publication operation. Scoped
+complete: artifacts/results/VCE-028/RESULT.md and Android AUDIO-009/FIELD_FOLLOWUP.*.
+
+## Current2026-12-02 - VCE-027 scoped complete
+
+Default-off optional public TS hook fills stock MiniPlayer's intentionally
+hidden transcoded source-audio inventory. Extension090000 plus provider092800/
+JAR959ad3af/native1780876e on unchanged stock232/Non-Pro1222 passes actual
+second-source STV index1, one encoded output, HDMI440Hz/picture/rolling CC,
+retained120s seek, new-source reset and disabled fallback. Missing/old capability
+and source-order regressions pass; original hook/config restored. No Core
+reflection, client private event, extra encode or normal MCP dependency.
+Detailed proof/temporary-helper power correction in sibling Android
+artifacts/results/AUDIO-008/. No Pro/175/185/publication operation.
+
+## Current2026-12-01 - VCE-026 browser DVD contract complete
+
+Stock232 manager0.1.31.20261201.142636/JAR6671b038 adds optional revision5
+web-mpegts-v1. Existing navigator/FFmpeg service own playback; exact audio/SPU
+maps, native menu/Copy/failure recovery and per-load/lifecycle fences. HTTP only
+queues native recovery to the exact player's pump, with no media-socket wait.
+Revision4 native browser and Android1..3 remain unchanged. Full stock-JAR tests
+and final Web stock232 Chrome/WebKit18 each/Copy10 pass;20stock/engines/INI
+unchanged, final activity/children/snapshots0. See artifacts/results/VCE-026/
+RESULT.md and Web artifacts/results/WP15-002. No175/Pro/Windows/Android change
+or publication; original deferred rows remain deferred.
+
+## Previous2026-11-27 - VCE-025 / Android DIAG-016 COMPLETE
+
+User explicitly requests paired server conditions on AUTO upload and Pro
+enablement. Development31/JARa4cb47114cee8b3e2b80fa800a183b02d27308372235bce8d2446f3dc982476c
+and package SHA95437cbf2f4e2caf6c2c27d5f40be16de1a6831fbc2957a862c5552023aad7b9
+are normal-manager deployed/enabled on stock175. diagnostics.server_capture
+was false, is now true by authenticated MCP CAS/readback. Default-off elsewhere;
+bounded separate worker, same parent base timestamp/incident ID/SHA, explicit
+client bundle versus actual capture UTC. CPU/heap/physical/disk/public counts,
+128prioritized threads/24frames and two fixed192KiB-source log tails, redacted
+then capped256KiB/entry and1MiB ZIP.750ms activity deadline, one job/10s,
+queue2, immutable duplicate pair and combined retention/lifecycle fences.
+Client receipt stays valid on capture failure; no viewer or Core change.
+Ten Java contracts/three binary API checks/local real HTTP pairing and package
+gates PASS. Android1172 classifier/client upload gates pass on Pro/stock175.
+The164925Z report was a normal timeout-relaxed policy false positive, now
+corrected, not a genuine timeout or original freeze proof.
+
+MCP24/e9d28efb adds only fixed capture Boolean CAS/readback for commissioning;
+normal capture does not require MCP. User renewed restart authority; actual
+pre1recording/1UI, immediate UNKNOWN after MCP self-update, exact175 container
+restarted once and26 protected stock hashes identical. Approval consumed.
+Actual Pro six upload/off/retry/A-V rows and two server pairs PASS: same ID/base
+timestamp/parent SHA, separate clocks,119101/119176byte real log tails, actual
+Pusher threads/public metrics, CRC/internal SHA/privacy/immutable duplicate.
+265preferences preserved, auto/file logging ON, periodic server false. Compact
+result artifacts/results/VCE-025/RESULT.md; original catalog preserved there.
+Completed/corrected raw retired recoverably per root cleanup report. No Core/
+stock FFmpeg/native change, public release/commit/push or original freeze fix.
+
+## Current2026-11-27 - VCE-024 / Android DIAG-015
+
+VCE-024 COMPLETE. Development0.1.30 adds typed AUTO names/capability/idempotency,
+preserving manual/old clients and server ZIP/retention limits. Stock-JAR compile,
+nine Java contracts, three Python API checks and package inspection PASS.
+Normal development catalog/public InstallPlugin deployed exact30/RESTART on175;
+user expressly authorized actual1recording/1UI active restart, consumed once.
+Runtime30/enabled/JAR2be38b04/automatic capability and26 protected hashes verify.
+No further175 restart authority, JAR seeding/registry/Core change or publication.
+
+Final Android1171/fd22e27b on Pro29 passes six actual automatic upload/off/
+unavailable/retention/reenable/A-V rows. Stored ZIPs independently pass CRC/
+internal hashes/entry bounds/privacy, same-ID identical POST returns same file.
+First503 exposed Android post-redaction size expansion; final UTF-8 cap fixes
+it without weakening this receiver. One genuine stale-duration timeout report
+also arrived automatically, not a manufactured test or original freeze fix.
+This receiver stores client evidence; it does not snapshot server conditions.
+See artifacts/results/VCE-024/RESULT.md and Android DIAG-015 result. Completed
+raw retired recoverably, original developer catalog retained as rollback input.
+PUBLISH_APPROVED=false; Windows/other DVD qualifications remain unchanged.
+
 ## Current2026-11-26 - PUBLISH-001
 
 Explicit user authorization enables0.1.29 beta publication and sets the reviewed

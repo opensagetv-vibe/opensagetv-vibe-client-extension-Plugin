@@ -35,12 +35,17 @@ class StockApiNames(unittest.TestCase):
         source=ROOT/'src/main/java/org/opensagetv/vibe/clientextension'
         with zipfile.ZipFile(jar) as archive:
             api=b''.join(archive.read(name) for name in [
-                'sage/api/MediaPlayerAPI.class','sage/api/MediaFileAPI.class','sage/api/Configuration.class'])
+                'sage/api/MediaPlayerAPI.class','sage/api/MediaFileAPI.class','sage/api/Configuration.class',
+                'sage/api/Global.class'])
         for name in ['PlaybackStateSnapshot.java','ImportedMetadataRepair.java','DvdPlaybackIntent.java']:
             text=(source/name).read_text(encoding='utf-8')
             methods=re.findall(r'SageTV\.api(?:UI)?\([^\n]*?"([A-Za-z0-9]+)"',text)
             self.assertTrue(methods,name)
             for method in methods:
                 with self.subTest(source=name,method=method):self.assertIn(method.encode('ascii'),api)
+        text=(source/'ServerIncidentSnapshot.java').read_text(encoding='utf-8')
+        for method in ('GetCurrentlyRecordingMediaFiles','GetUIContextNames','GetConnectedClients'):
+            self.assertIn(method,text)
+            self.assertIn(method.encode('ascii'),api)
 
 if __name__=='__main__':unittest.main()

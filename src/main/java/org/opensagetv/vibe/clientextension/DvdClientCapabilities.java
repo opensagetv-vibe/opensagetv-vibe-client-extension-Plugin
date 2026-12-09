@@ -21,11 +21,14 @@ final class DvdClientCapabilities {
     static synchronized boolean confirm(String client,String nonce,String revision,String profile) {
         Lease lease = lookup(client);
         boolean browser="4".equals(revision)&&"web-mpegps-v1".equals(profile);
+        boolean transformed="5".equals(revision)&&"web-mpegts-v1".equals(profile);
         if (lease == null || !lease.nonce.equals(nonce) ||
-                !("1".equals(revision) || "2".equals(revision) || "3".equals(revision)||browser)) return false;
-        if(profile!=null&&!browser)return false;
+                !("1".equals(revision) || "2".equals(revision) || "3".equals(revision)||browser||transformed)) return false;
+        if(profile!=null&&!browser&&!transformed)return false;
         if(lease.nativeProgramStreamOnly&&!browser)return false;
+        if(lease.browserTransformed&&!transformed)return false;
         lease.nativeProgramStreamOnly=browser;
+        lease.browserTransformed=transformed;
         lease.revision = Integer.parseInt(revision);
         lease.confirmed = true; return true;
     }
@@ -45,7 +48,9 @@ final class DvdClientCapabilities {
         final String client, nonce;
         volatile boolean confirmed;
         volatile boolean nativeProgramStreamOnly;
+        volatile boolean browserTransformed;
         volatile int revision;
+        boolean allowsTransform(String mode){return confirmed&&!nativeProgramStreamOnly&&(!browserTransformed||"transcode".equals(mode));}
         Lease(String client, String nonce) { this.client = client; this.nonce = nonce; }
     }
 }

@@ -26,6 +26,18 @@ public final class DiagnosticStoreTest {
             byte[] valid = zip("active-player.txt", "version=test\n<script>example</script>\n");
             String name = store.accept("123456abcdef", DiagnosticStore.sha256(valid), valid);
             check(Arrays.equals(valid, store.read(name)), "stored bytes/checksum unchanged");
+            String incident="00112233445566778899aabbccddeeff";
+            String auto=store.accept("123456abcdef",DiagnosticStore.sha256(valid),valid,"push-stall",incident);
+            check(auto.matches("AUTO-push-stall-[0-9]{8}-[0-9]{6}Z-123456abcdef-"+incident+"\\.zip"),"readable automatic reason/UTC/identity name");
+            int beforeRetry=store.reports().size();
+            check(auto.equals(store.accept("123456abcdef",DiagnosticStore.sha256(valid),valid,"push-stall",incident)),"lost-receipt retry returns same name");
+            check(store.reports().size()==beforeRetry,"retry does not create duplicates");
+            byte[] changed=zip("active-player.txt","changed");
+            try{store.accept("123456abcdef",DiagnosticStore.sha256(changed),changed,"push-stall",incident);throw new AssertionError("changed retry accepted");}
+            catch(IllegalArgumentException expected){}
+            try{store.accept("123456abcdef",DiagnosticStore.sha256(valid),valid,"../escape",incident);throw new AssertionError("invalid reason accepted");}
+            catch(IllegalArgumentException expected){}
+            check(!DiagnosticStore.reportName("AUTO-../../escape.zip"),"retention never claims unrelated paths");
             for (String entry : new String[]{"../escape.txt", "media.mp4", "foo/bar/baz.txt"}) {
                 byte[] bad = zip(entry, "test");
                 try { store.accept("123456abcdef", DiagnosticStore.sha256(bad), bad); throw new AssertionError("unsafe ZIP accepted"); }

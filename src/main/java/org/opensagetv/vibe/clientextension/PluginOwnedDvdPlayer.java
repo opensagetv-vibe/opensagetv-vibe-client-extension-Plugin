@@ -26,6 +26,22 @@ public final class PluginOwnedDvdPlayer extends MiniDVDPlayer {
     private String hostname;
     private boolean freeing;
 
+    /** Queue only: HTTP must never wait for a media command on its own reader. */
+    static boolean requestNativeFallback(String ui, DvdClientCapabilities.Lease expected) {
+        PluginOwnedDvdPlayer player=ACTIVE.get(ui);
+        Session session=player==null?null:player.owned;
+        if(session==null||expected==null)return false;
+        if(player.owned!=session||ACTIVE.get(ui)!=player||!session.running||!session.initialized
+                    ||!ClientExtensionPlugin.ownedDvdEnabled()
+                    ||session.lifetime!=ClientExtensionPlugin.activeLifecycle()
+                    ||session.capabilities!=expected||!expected.confirmed||!expected.browserTransformed
+                    ||DvdClientCapabilities.lookup(expected.client)!=expected)return false;
+        // A replaced session cannot transfer this request to its successor.
+        // Its own pump rechecks lifetime before any representation mutation.
+        session.nativeFallbackRequested=true;
+        return true;
+    }
+
     /** Explicit Configure action, never an implicit override of Watch policy. */
     static String requestIntent(String ui,String action) {
         return requestIntent(ui,action,null);
@@ -353,6 +369,12 @@ public final class PluginOwnedDvdPlayer extends MiniDVDPlayer {
         }
         return value.toString();
     }
+    static String audioIdentity(int[] ids)throws IOException {
+        if(ids==null||ids.length>8)throw new IOException("Invalid DVD audio inventory");
+        java.util.HashSet<Integer> seen=new java.util.HashSet<Integer>();StringBuilder b=new StringBuilder();
+        for(int id:ids){if(!((id>=128&&id<=143)||(id>=160&&id<=167)||(id>=448&&id<=479))||!seen.add(id))throw new IOException("Invalid DVD audio identity");if(b.length()>0)b.append(',');b.append(id);}
+        return b.toString();
+    }
     static boolean denseSubpictures(int[] ids) {
         for (int i = 0; i < ids.length; i++) if (ids[i] != 32 + i) return false;
         return true;
@@ -395,6 +417,7 @@ public final class PluginOwnedDvdPlayer extends MiniDVDPlayer {
         private boolean firstPayload = true, scanSent;
         private volatile OwnedDvdReloadState.Ticket reload;
         private volatile DvdPlaybackIntent.Bookmark intent;
+        private volatile boolean nativeFallbackRequested;
         private final long started = System.nanoTime();
         Session(StockDvdNavigator cursor, DvdMiniClientDriver wire) {
             this.cursor = cursor; this.wire = wire;
@@ -430,6 +453,13 @@ public final class PluginOwnedDvdPlayer extends MiniDVDPlayer {
                 initialized = true;
                 ACTIVE.put(uiMgr.getLocalUIClientName(),PluginOwnedDvdPlayer.this);
                 while (running) {
+                    if(nativeFallbackRequested){
+                        synchronized(control){
+                            nativeFallbackRequested=false;
+                            if(running&&lifetime==ClientExtensionPlugin.activeLifecycle()&&!nativeOnly)
+                                fallback(new IOException("browser requested native DVD recovery"));
+                        }
+                    }
                     applyIntent();
                     resumeReload();
                     if (currState == PAUSE_STATE) { Thread.sleep(20); continue; }
@@ -552,8 +582,11 @@ public final class PluginOwnedDvdPlayer extends MiniDVDPlayer {
             // existing browser HLS producer. It does not claim Android's TS/
             // SPU-remapping contract and must never receive a second transform.
             if(capabilities.nativeProgramStreamOnly){nativeOnly=true;return;}
+            // Revision5 adds only the typed H264/AAC TS feature. It does not
+            // inherit Android's Copy/SPU-remap contract merely by being newer.
+            if(!capabilities.allowsTransform(requestedMode)){nativeOnly=true;return;}
             DvdTransformPort candidate;
-            try { candidate = DvdTransformPort.open(requestedMode); }
+            try { candidate = DvdTransformPort.open(requestedMode,capabilities.browserTransformed&&"transcode".equals(requestedMode)); }
             catch (IOException unavailable) {
                 nativeOnly = true;
                 System.out.println("[VibeClientExtension] DVD transform unavailable; native: " + unavailable.getMessage());
@@ -596,6 +629,12 @@ public final class PluginOwnedDvdPlayer extends MiniDVDPlayer {
                                 return;
                             }
                             String identity = subpictureIdentity(sourceIds);
+                            int[] audioIds=capabilities.browserTransformed&&"mpegts".equals(transform.format)?transform.sourceAudioIds():null;
+                            if(capabilities.browserTransformed&&"mpegts".equals(transform.format)&&audioIds==null){
+                                if(transformTimedOut(System.nanoTime(),transformDeadline,false))
+                                    fallback(new IOException("DVD audio identity unavailable"));
+                                return;
+                            }
                             if (!coversDeclaredSubpictures(sourceIds, latest.subtitleTracks.length)
                                     || !coversSelectedSubpicture(sourceIds, selectedSubpicture)) {
                                 fallback(new IOException("DVD probe omitted declared subpictures")); return;
@@ -608,7 +647,8 @@ public final class PluginOwnedDvdPlayer extends MiniDVDPlayer {
                             }
                             initialized = false;
                             wire.open("push:dvd?disc_transport=" + transform.transport + "&format=" + transform.format
-                                    + "&clock=nav_v1&spu_ids=" + identity);
+                                    + "&clock=nav_v1&spu_ids=" + identity+
+                                    (audioIds==null?"":"&profile=web-mpegts-v1&audio_ids="+audioIdentity(audioIds)));
                             wire.command(21, new byte[0]); nativeWire = false; initialized = true;
                             firstPayload = true; scanSent = false; capacity = 0; lastClockRead = 0;
                             applyRepresentationClock(transformOrigin.get()); transformOpened = true;
