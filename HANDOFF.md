@@ -1,5 +1,34 @@
 # Handoff
 
+## Current local storage
+
+Run this project's `python workspace.py` from any directory to recreate
+`../../workspace/opensagetv-vibe-client-extension-Plugin/tmp`, `output` and `persistent`.
+Build/test/run entrypoints use these external folders; source stays here.
+`tmp` holds caches/staging/active captures; `output` holds packages, fixtures
+and compact results; `persistent` holds local settings, credentials and keys.
+Do not delete the whole workspace without backing up persistent data and
+private email. Missing folders are recreated; missing unique contents are not.
+Retire obsolete owned data to `workspace/_deleteme/opensagetv-vibe-client-extension-Plugin/` with its
+original relative path. Never empty it automatically. Emails belong only in
+`workspace/_EMAIL/` and never in Git/packages. Older artifact paths below are
+historical; see `workspace/shared/output/STOCK-CLEANUP-001/LAYOUT_MOVES.jsonl`
+for the hash-verified relocation map. Shared scripts now live in
+`projects/shared/scripts/`, but this project's initializer is self-contained.
+
+## Stock-only cleanup and central raw storage (2026-12-09)
+
+Raw captures/logs formerly under this project now resolve through workspace
+`artifacts/results/STOCK-CLEANUP-001/CAPTURE_RELOCATIONS.jsonl` plus `PROJECT_FIRST_RELOCATIONS.jsonl`, or exact
+retirement receipts. Ongoing evidence is under workspace
+`artifacts/opensagetv-vibe-client-extension-Plugin/active/`; retired data is in root `deleteme/`.
+Written task/results retain their original build, device, settings and scope;
+relocation does not establish a new PASS. Source/settings/current interfaces
+and canonical fixtures remain. Follow workspace `artifacts/README.md` and use
+`scripts/workspace-artifacts.py`; older project-local capture paths below are
+historical. Mesa/WSL investigations remain paused; no publication in cleanup.
+
+
 ## Current2026-12-02 - VCE-028 consumer qualification
 
 Stock232 normal-manager125414/JAR9c00d9c2 adds an optional typed source-audio

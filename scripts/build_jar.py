@@ -7,8 +7,8 @@ import stat
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-CLASSES = ROOT / "build" / "classes"
-DESTINATION = ROOT / "dist" / "dev" / "VibeClientExtensionPlugin.jar"
+CLASSES = ROOT / '../../workspace/opensagetv-vibe-client-extension-Plugin/tmp/build' / "classes"
+DESTINATION = ROOT / '../../workspace/opensagetv-vibe-client-extension-Plugin/output/dist' / "dev" / "VibeClientExtensionPlugin.jar"
 
 
 def add(archive: zipfile.ZipFile, name: str, data: bytes) -> None:

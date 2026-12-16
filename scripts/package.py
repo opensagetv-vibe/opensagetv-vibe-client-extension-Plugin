@@ -15,8 +15,8 @@ import zipfile
 
 from validate_manifest import ROOT, validate
 
-OUTPUT = ROOT / "output" / "packages"
-JAR = ROOT / "dist" / "dev" / "VibeClientExtensionPlugin.jar"
+OUTPUT = ROOT / '../../workspace/opensagetv-vibe-client-extension-Plugin/output' / "packages"
+JAR = ROOT / '../../workspace/opensagetv-vibe-client-extension-Plugin/output/dist' / "dev" / "VibeClientExtensionPlugin.jar"
 REQUIRED_CLASSES = {"org/opensagetv/vibe/clientextension/ClientExtensionPlugin.class",
                     "org/opensagetv/vibe/clientextension/PlaybackStateSnapshot.class",
                     "org/opensagetv/vibe/clientextension/ImportedMetadataRepair.class",

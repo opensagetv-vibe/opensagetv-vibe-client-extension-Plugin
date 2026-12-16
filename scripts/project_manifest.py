@@ -27,8 +27,8 @@ def allowed(name: str) -> bool:
 
 
 def tracked(root: Path) -> list[str]:
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True)
-    names = sorted(item.decode("utf-8") for item in result.stdout.split(b"\0") if item)
+    result = subprocess.run(["git", "-c", f"safe.directory={root}", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root, check=True, capture_output=True)
+    names = sorted({item.decode("utf-8") for item in result.stdout.split(b"\0") if item and (root/item.decode('utf-8')).is_file()})
     for name in names:
         if not allowed(name) or (root / name).is_symlink():
             raise ValueError("Private/generated/unsafe tracked source: " + name)

@@ -30,7 +30,7 @@ class StockApiNames(unittest.TestCase):
         self.assertIn('Refused: unknown DVD action',request)
 
     def test_new_services_reference_actual_stock_api_names(self):
-        jar=Path(os.environ.get('SAGETV_JAR',str(ROOT/'.deps/stock/Sage.jar')))
+        jar=Path(os.environ.get('SAGETV_JAR',str(ROOT/'../../workspace/opensagetv-vibe-client-extension-Plugin/tmp/deps/stock/Sage.jar')))
         if not jar.is_file():self.skipTest('Compile-only stock Sage.jar not provided')
         source=ROOT/'src/main/java/org/opensagetv/vibe/clientextension'
         with zipfile.ZipFile(jar) as archive:
